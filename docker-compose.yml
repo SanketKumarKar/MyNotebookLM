@@ -31,7 +31,7 @@ services:
 
   app:
     build:
-      context: .
+      context: . 
       dockerfile: Dockerfile
     container_name: mynotebooklm-app
     ports:
@@ -40,10 +40,11 @@ services:
       - .env
     volumes:
       - uploaded_files:/app/uploaded_files
+      - bm25_storage:/app/storage
     depends_on:
       - qdrant
       - neo4j
-    extra_hosts:
+    extra_hosts: # needed for ollama based local llm
       - "host.docker.internal:host-gateway"
     networks:
       - mynotebooklm_net
@@ -54,6 +55,7 @@ networks:
     driver: bridge
 
 volumes:
+  bm25_storage:
   qdrant_data:
   neo4j_data:
   neo4j_logs:

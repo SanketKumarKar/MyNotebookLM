@@ -10,7 +10,7 @@ class AgentState(TypedDict):
     # ── Input ────────────────────────────────────────────────────────
     user_id: str
     query: str
-    chat_history: Annotated[list, add_messages]
+    chat_history: Annotated[list, add_messages] #msg state will be accumulated here
 
     # ── Query classification ─────────────────────────────────────────
     intent: str            # "question" | "quiz" | "summary" | "revision" | "explain"
