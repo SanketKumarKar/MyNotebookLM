@@ -42,6 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     password: string;
   }) => {
     const u = await register(data);
+    localStorage.setItem("mnl_token", u.user_id);
     setUser(u);
   };
 

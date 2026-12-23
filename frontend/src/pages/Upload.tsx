@@ -7,7 +7,7 @@ import {
   Zap,
   Trash2,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { uploadFiles, listDocuments, DocumentItem } from "@/services/api";
 import { useEffect } from "react";
@@ -23,10 +23,11 @@ export function Upload() {
   const [result, setResult] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    loadDocuments();
-  }, []);
+    if (user) void loadDocuments();
+  }, [user?.user_id]);
 
   async function loadDocuments() {
     try {
@@ -95,6 +96,16 @@ export function Upload() {
 
       {/* Drop zone */}
       <div
+        role="button"
+        tabIndex={0}
+        aria-label="Choose files to upload"
+        onClick={() => fileInputRef.current?.click()}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            fileInputRef.current?.click();
+          }
+        }}
         onDragOver={(e) => e.preventDefault()}
         onDragLeave={(e) => e.preventDefault()}
         onDrop={(e) => {
@@ -106,7 +117,7 @@ export function Upload() {
           }
         }}
         className={cn(
-          "rounded-2xl border-2 border-dashed p-8 text-center transition-all duration-200 cursor-pointer",
+          "rounded-2xl border-2 border-dashed p-8 text-center transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500",
           files.length > 0
             ? "border-violet-500/50 bg-violet-500/5"
             : "border-slate-700/50 hover:border-slate-500 hover:bg-slate-900/50"
@@ -123,12 +134,15 @@ export function Upload() {
             {ACCEPTED_TYPES} (up to 50MB each)
           </p>
           <input
+            ref={fileInputRef}
             type="file"
             multiple
             accept={ACCEPTED_TYPES}
             className="hidden"
+            onClick={(e) => e.stopPropagation()}
             onChange={(e) => {
               if (e.target.files) handleDrop(Array.from(e.target.files));
+              e.currentTarget.value = "";
             }}
           />
         </div>
@@ -236,15 +250,14 @@ export function Upload() {
       )}
 
       {/* Previously uploaded */}
-      {documents.length > 0 && (
-        <div className="glass-panel rounded-2xl p-6">
+      <div className="glass-panel rounded-2xl p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
               Previously uploaded
             </h3>
             <span className="text-xs text-slate-500">{documents.length} file(s)</span>
           </div>
-          <div className="overflow-x-auto">
+          {documents.length > 0 ? <div className="overflow-x-auto">
             <table className="w-full text-left text-sm border-collapse">
               <thead>
                 <tr className="border-b border-slate-800 text-slate-500">
@@ -267,9 +280,12 @@ export function Upload() {
                 ))}
               </tbody>
             </table>
-          </div>
-        </div>
-      )}
+          </div> : (
+            <p className="rounded-xl border border-slate-800 bg-slate-900/40 px-4 py-6 text-center text-sm text-slate-500">
+              No files uploaded yet. Choose files above to get started.
+            </p>
+          )}
+      </div>
     </div>
   );
 }
