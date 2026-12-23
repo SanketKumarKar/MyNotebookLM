@@ -1,0 +1,12 @@
+node_modules/
+dist/
+npm-debug.log*
+package-lock.json
+.git/
+.gitignore
+.dockerignore
+.env
+*.local
+.idea/
+.vscode/
+.DS_Store
