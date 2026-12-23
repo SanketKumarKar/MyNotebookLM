@@ -28,24 +28,47 @@ services:
     networks:
       - mynotebooklm_net
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p mynotebooklm123 'RETURN 1' >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
 
-  app:
+  backend:
     build:
-      context: . 
+      context: ./backend
       dockerfile: Dockerfile
-    container_name: mynotebooklm-app
+    container_name: mynotebooklm-backend
     ports:
-      - "8501:8501"
+      - "8000:8000"
     env_file:
-      - .env
+      - backend/.env
+    environment:
+      - PYTHONPATH=/app
     volumes:
       - uploaded_files:/app/uploaded_files
       - bm25_storage:/app/storage
     depends_on:
-      - qdrant
-      - neo4j
+      qdrant:
+        condition: service_started
+      neo4j:
+        condition: service_healthy
     extra_hosts: # needed for ollama based local llm
       - "host.docker.internal:host-gateway"
+    networks:
+      - mynotebooklm_net
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: mynotebooklm-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
     networks:
       - mynotebooklm_net
     restart: unless-stopped

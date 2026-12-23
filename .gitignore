@@ -1,39 +1,136 @@
-# Python-generated files
-__pycache__/
-*.py[oc]
-build/
-dist/
-wheels/
-*.egg-info
+# =============================================================================
+# MyNotebookLM — Robust .gitignore
+# =============================================================================
 
-# Virtual environments
-.venv
-
-# Environment secrets
-.env
-
-# Uploaded files
-uploaded_files/
-
-# Docker volumes
-qdrant_data/
-neo4j_data/
-
-# Model caches
-.cache/
-models/
-
-# IDE
-.vscode/
-.idea/
-
-# OS
+# ── OS ───────────────────────────────────────────────────────────────────────
 .DS_Store
 Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
 
-# Logs
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Translations
+*.mo
+*.pot
+
+# Django / other frameworks
 *.log
-logs/
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
 
-# Streamlit
-.streamlit/secrets.toml
+# ── Virtual environments ─────────────────────────────────────────────────────
+.venv/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# ── IDE / Editor ─────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.code-workspace
+.project
+.pydevproject
+
+# ── Node / Frontend ──────────────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+dist/
+dist-ssr/
+*.local
+.vite/
+.cache/
+
+# ── Environment / Secrets ────────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+secrets/
+*.key
+*.pem
+*.crt
+*.secret
+
+# ── Docker ───────────────────────────────────────────────────────────────────
+.docker/
+
+# ── Application data / runtime ───────────────────────────────────────────────
+storage/
+uploaded_files/
+*.db
+*.sqlite
+*.sqlite3
+logs/
+*.log
+
+# ── macOS / Windows specific ─────────────────────────────────────────────────
+.Spotlight-V100
+.Trashes
+
+# ── Temporary / scratch ──────────────────────────────────────────────────────
+*.tmp
+*.bak
+*.swp
+*~
+
+# =============================================================================
+# End of .gitignore
+# =============================================================================

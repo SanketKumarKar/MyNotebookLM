@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 5%;
+    --foreground: 0 0% 98%;
+  }
+
+  body {
+    @apply bg-slate-950 text-slate-100 antialiased selection:bg-violet-500 selection:text-white;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    @apply bg-slate-900/80 backdrop-blur-xl border border-slate-700/50 rounded-2xl shadow-2xl;
+  }
+  .glass-input {
+    @apply bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-slate-100
+           placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/50
+           focus:border-violet-500/50 transition-all duration-200;
+  }
+  .btn-primary {
+    @apply bg-gradient-to-r from-violet-600 via-blue-600 to-cyan-600 text-white
+           rounded-xl px-6 py-3 font-semibold shadow-lg shadow-violet-500/25
+           hover:shadow-violet-500/40 hover:-translate-y-1 transition-all duration-200
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-ghost {
+    @apply bg-slate-800/50 border border-slate-700 text-slate-200 rounded-xl px-4 py-2
+           text-sm font-medium hover:bg-slate-800 hover:border-slate-500 transition-colors;
+  }
+  .card {
+    @apply glass-panel p-6 hover:border-slate-600 transition-colors duration-200;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-blue-400 to-cyan-400;
+  }
+}
