@@ -1,7 +1,11 @@
 # ── Build stage ──────────────────────────────────────────────────────
-FROM node:20-alpine AS builder
+FROM node:20-slim AS builder
 
 WORKDIR /app
+
+# Ensure node is on PATH for all RUN commands
+ENV PATH="/usr/local/bin:${PATH}"
+
 COPY package.json package-lock.json ./
 RUN npm ci
 

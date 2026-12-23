@@ -2,7 +2,7 @@
 fastapi==0.115.0
 uvicorn==0.30.0
 pydantic==2.7.4
-pydantic-settings==2.2.1
+pydantic-settings==2.10.1
 python-dotenv==1.0.0
 starlette==0.37.2
 python-multipart==0.0.9
@@ -18,8 +18,8 @@ langchain-experimental==0.3.4
 langchain-text-splitters==0.3.11
 
 # Storage
-qdrant-client==1.9.0
-neo4j==5.20.0
+qdrant-client==1.10.1
+neo4j==5.25.0
 rank-bm25==0.2.2
 
 # Document parsing
