@@ -15,7 +15,8 @@ DB_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 def _get_conn() -> sqlite3.Connection:
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=30)
+    conn.execute("PRAGMA busy_timeout = 30000")
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -24,6 +25,8 @@ def init_db() -> None:
     """Create tables on startup."""
     conn = _get_conn()
     try:
+        # WAL lets readers continue while uploads update document records.
+        conn.execute("PRAGMA journal_mode = WAL")
         conn.executescript(
             """
             CREATE TABLE IF NOT EXISTS users (
@@ -148,7 +151,10 @@ def record_document(user_id: str, filename: str, chunk_count: int) -> None:
             """,
             (user_id, filename, datetime.utcnow().isoformat(), chunk_count),
         )
-        increment_document_count(user_id, 1)
+        conn.execute(
+            "UPDATE users SET document_count = document_count + 1 WHERE user_id = ?",
+            (user_id,),
+        )
         conn.commit()
     finally:
         conn.close()

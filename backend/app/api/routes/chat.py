@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter, HTTPException, Depends, Header
 from typing import Optional, List, Dict, Any
+import re
 
 from app.models.schemas import ChatRequest, ChatResponse
 from app.services.retrieval import retrieve
@@ -15,6 +16,16 @@ from core.utils.logger import get_logger
 log = get_logger("chat_route")
 
 router = APIRouter(prefix="/chat", tags=["chat"])
+
+_SMALL_TALK = {
+    "hi", "hello", "hey", "hiya", "good morning", "good afternoon",
+    "good evening", "thanks", "thank you", "thankyou", "bye", "goodbye",
+}
+
+
+def _is_small_talk(query: str) -> bool:
+    normalized = re.sub(r"[^a-z0-9\s]", "", query.lower()).strip()
+    return normalized in _SMALL_TALK
 
 
 def _get_user_id(authorization: Optional[str] = Header(None)) -> str:
@@ -68,15 +79,19 @@ INSTRUCTIONS:
 def chat(request: ChatRequest, user_id: str = Depends(_get_user_id)):
     """Generate a personalized answer using tier-appropriate retrieval."""
     try:
-        # Retrieve context (tier-aware)
-        result = retrieve(
-            query=request.query,
-            user_id=request.user_id or user_id,
-            k_final=5,
-            subject_filter=request.subject_filter,
-        )
-        docs = result["documents"]
-        graph_used = result["graph_used"]
+        # Greetings and courtesy messages do not need study material context.
+        if _is_small_talk(request.query):
+            docs = []
+            graph_used = False
+        else:
+            result = retrieve(
+                query=request.query,
+                user_id=request.user_id or user_id,
+                k_final=5,
+                subject_filter=request.subject_filter,
+            )
+            docs = result["documents"]
+            graph_used = result["graph_used"]
 
         # Build memory context (Pro: Mem0; Basic: empty)
         memory_context = ""

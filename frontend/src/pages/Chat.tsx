@@ -10,6 +10,8 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { chat } from "@/services/api";
 import { cn } from "@/lib/utils";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 type Message = {
   id: string;
@@ -135,7 +137,32 @@ export function Chat() {
                   : "bg-slate-900/60 border-slate-700/50 text-slate-200"
               )}
             >
-              {msg.content}
+              {msg.role === "assistant" ? (
+                <div className="chat-markdown">
+                  <ReactMarkdown
+                    remarkPlugins={[remarkGfm]}
+                    components={{
+                      h1: ({ children }) => <h1 className="mb-3 mt-5 text-xl font-bold text-white first:mt-0">{children}</h1>,
+                      h2: ({ children }) => <h2 className="mb-2 mt-4 text-lg font-semibold text-white first:mt-0">{children}</h2>,
+                      h3: ({ children }) => <h3 className="mb-2 mt-3 text-base font-semibold text-white">{children}</h3>,
+                      p: ({ children }) => <p className="mb-3 last:mb-0">{children}</p>,
+                      ul: ({ children }) => <ul className="mb-3 list-disc space-y-1 pl-6">{children}</ul>,
+                      ol: ({ children }) => <ol className="mb-3 list-decimal space-y-1 pl-6">{children}</ol>,
+                      li: ({ children }) => <li className="pl-1">{children}</li>,
+                      blockquote: ({ children }) => <blockquote className="my-3 border-l-2 border-cyan-500 pl-4 text-slate-400">{children}</blockquote>,
+                      a: ({ href, children }) => <a className="text-cyan-300 underline underline-offset-2 hover:text-cyan-200" href={href} target="_blank" rel="noreferrer">{children}</a>,
+                      pre: ({ children }) => <pre className="my-3 overflow-x-auto rounded-lg border border-slate-700 bg-slate-950 p-3 text-xs leading-relaxed">{children}</pre>,
+                      code: ({ children }) => <code className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.9em]">{children}</code>,
+                      table: ({ children }) => <div className="my-3 overflow-x-auto"><table className="w-full border-collapse text-left text-xs">{children}</table></div>,
+                      th: ({ children }) => <th className="border border-slate-700 bg-slate-800 px-3 py-2 font-semibold text-white">{children}</th>,
+                      td: ({ children }) => <td className="border border-slate-700 px-3 py-2 align-top">{children}</td>,
+                      hr: () => <hr className="my-4 border-slate-700" />,
+                    }}
+                  >
+                    {msg.content}
+                  </ReactMarkdown>
+                </div>
+              ) : msg.content}
             </div>
             {msg.role === "assistant" && msg.graphUsed && (
               <div className="flex items-center gap-1 text-[10px] text-slate-500 uppercase tracking-wider mt-1">

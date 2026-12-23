@@ -17,12 +17,11 @@ export function Auth() {
   const [isRegister, setIsRegister] = useState(false);
   const [localLoading, setLocalLoading] = useState(false);
   const [error, setError] = useState("");
-
-  const form: Record<string, string> = {
+  const [form, setForm] = useState<Record<string, string>>({
     user_id: "",
     email: "",
     password: "",
-  };
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,7 +103,7 @@ export function Auth() {
                   <input
                     name="user_id"
                     value={form.user_id}
-                    onChange={(e) => (form.user_id = e.target.value)}
+                    onChange={(e) => setForm({ ...form, user_id: e.target.value })}
                     placeholder="e.g. alice"
                     className="glass-input w-full py-2.5 pl-8"
                     disabled={localLoading}
@@ -119,7 +118,7 @@ export function Auth() {
                     <input
                       name="user_id"
                       value={form.user_id}
-                      onChange={(e) => (form.user_id = e.target.value)}
+                    onChange={(e) => setForm({ ...form, user_id: e.target.value })}
                       placeholder="Choose a user ID"
                       className="glass-input w-full py-2.5 pl-8"
                       disabled={localLoading}
@@ -132,7 +131,7 @@ export function Auth() {
                       name="email"
                       type="email"
                       value={form.email}
-                      onChange={(e) => (form.email = e.target.value)}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
                       placeholder="you@example.com"
                       className="glass-input w-full py-2.5 pl-8"
                       disabled={localLoading}
@@ -146,7 +145,7 @@ export function Auth() {
                   name="password"
                   type="password"
                   value={form.password}
-                  onChange={(e) => (form.password = e.target.value)}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
                   placeholder="Password"
                   className="glass-input w-full py-2.5 pl-8"
                   disabled={localLoading}

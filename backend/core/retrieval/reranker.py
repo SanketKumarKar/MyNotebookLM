@@ -1,21 +1,25 @@
 """BGE cross-encoder reranker using FlagEmbedding."""
 
-from FlagEmbedding import FlagReranker
 from langchain_core.documents import Document
 from core.utils.logger import get_logger
+from threading import Lock
 
 log = get_logger("reranker")
 
-_reranker: FlagReranker | None = None
+_reranker = None
+_reranker_lock = Lock()
 
 
-def get_reranker() -> FlagReranker:
+def get_reranker():
     """Lazy-load the BGE cross-encoder model (heavy; loaded once)."""
     global _reranker
     if _reranker is None:
-        log.info("Loading BGE reranker model (bge-reranker-v2-m3)...")
-        _reranker = FlagReranker("BAAI/bge-reranker-v2-m3", use_fp16=True)
-        log.info("BGE reranker loaded")
+        with _reranker_lock:
+            if _reranker is None:
+                from FlagEmbedding import FlagReranker
+                log.info("Loading BGE reranker model (bge-reranker-v2-m3)...")
+                _reranker = FlagReranker("BAAI/bge-reranker-v2-m3", use_fp16=False)
+                log.info("BGE reranker loaded")
     return _reranker
 
 
@@ -24,13 +28,13 @@ def rerank(query: str, documents: list[Document], top_k: int = 5) -> list[Docume
     Rerank documents using BGE cross-encoder.
     Only reranks if we have ≥ 3 documents; otherwise returns as-is.
     """
-    if len(documents) < 3:
+    # If all candidates will be returned, model loading only adds latency.
+    if len(documents) <= max(2, top_k):
         return documents[:top_k]
 
-    reranker = get_reranker()
-    pairs = [[query, doc.page_content] for doc in documents]
-
     try:
+        reranker = get_reranker()
+        pairs = [[query, doc.page_content] for doc in documents]
         scores = reranker.compute_score(pairs, normalize=True) # score 0-1
         # compute_score may return a single float if only one pair
         if isinstance(scores, (int, float)):

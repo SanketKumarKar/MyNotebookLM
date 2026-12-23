@@ -13,7 +13,7 @@ if ROOT not in sys.path:
 from app.config.settings import settings
 from app.api.routes import auth, chat, upload, health
 from app.database import init_db
-from utils.logger import get_logger
+from core.utils.logger import get_logger
 
 log = get_logger("main")
 
